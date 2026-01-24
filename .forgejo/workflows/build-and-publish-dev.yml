@@ -3,6 +3,12 @@ name: Build and publish dev
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - .forgejo/FUNDING.yml
+      - .forgejo/workflows/promote-tag.yml
+      - README.md
+      - with_builder.sh
+      - LICENSE
   workflow_dispatch:
 
 jobs:
