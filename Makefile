@@ -10,4 +10,4 @@ SHELL := $(shell command -v bash)
 .SHELLFLAGS := -euo pipefail -c
 
 build: ## Build builder image to specified TAG (default: dev)
-	@docker build . -t forgejo.treyturner.info/platformio-builder:$${TAG:-dev}
+	@docker build . -t forgejo.treyturner.info/treyturner/platformio-builder:$${TAG:-dev}
