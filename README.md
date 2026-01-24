@@ -4,9 +4,19 @@ Simple Docker image for building with [PlatformIO](https://platformio.org/).
 
 ## Usage
 
+### General
+
+- Clone some source code
+- Mount source inside container as `/work`
+- (Optional) Persist the PlatformIO cache inside the container as `/home/pio/.platformio` (host mount or docker volume)
+- Run one-off `pio` builds/commands via ephemeral containers or `bash` to get an interactive shell and mess about
+
+### Direct usage
+
 ```bash
+$ git clone https://github.com/MoonModules/WLED-MM.git
 $ docker run --rm -it \
-  -v "$PWD:/work" \
+  -v "$PWD/WLED-MM:/work" \
   -v "$HOME/.platformio:/home/pio/.platformio" \
   -w /work \
   forgejo.treyturner.info/treyturner/platformio-builder \
@@ -15,38 +25,12 @@ $ docker run --rm -it \
 PlatformIO Core, version 6.1.18
 ```
 
-### Using the included wrapper script
+### Wrapper script
+
+A [wrapper](with_builder.sh) with the above logic can be further tweaked to your needs.
 
 ```bash
-$ ./pio.sh --help
-
-Usage: pio [OPTIONS] COMMAND [ARGS]...
-
-Options:
-  --version          Show the version and exit.
-  -c, --caller TEXT  Caller ID (service)
-  --no-ansi          Do not print ANSI control characters
-  -h, --help         Show this message and exit.
-
-Commands:
-  access    Manage resource access
-  account   Manage PlatformIO account
-  boards    Board Explorer
-  check     Static Code Analysis
-  ci        Continuous Integration
-  debug     Unified Debugger
-  device    Device manager & Serial/Socket monitor
-  home      GUI to manage PlatformIO
-  org       Manage organizations
-  pkg       Unified Package Manager
-  project   Project Manager
-  remote    Remote Development
-  run       Run project targets (build, upload, clean, etc.)
-  settings  Manage system settings
-  system    Miscellaneous system commands
-  team      Manage organization teams
-  test      Unit Testing
-  upgrade   Upgrade PlatformIO Core to the latest version
+./with_builder.sh pio run
 ```
 
 ## Building
