@@ -1,0 +1,22 @@
+name: Test Docker image
+description: Run tests to verify the Docker image works correctly
+
+inputs:
+  image-ref:
+    description: 'Docker image ref to test'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Test platformio execution
+      shell: bash -euo pipefail {0}
+      run: |
+        echo "Testing platformio execution..."
+        output="$(docker run --rm ${{ inputs.image-ref }} pio --version)"
+        if ! grep -q 'PlatformIO Core, version' <<< "${output}"; then
+          echo "❌ Unexpected output:"
+          echo "${output}"
+          exit 1
+        fi
+        echo "✅ Version check passed"

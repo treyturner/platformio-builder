@@ -1,0 +1,35 @@
+name: Build and publish dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-publish-dev:
+    runs-on: docker
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build
+        id: build
+        uses: ./.forgejo/actions/build
+        with:
+          tag: dev
+          repos: |
+            forgejo.treyturner.info/${{ forgejo.repository }}
+
+      - name: Test
+        uses: ./.forgejo/actions/test
+        with:
+          image-ref: ${{ steps.build.outputs.primary-ref }}
+
+      - name: Publish
+        uses: ./.forgejo/actions/publish
+        with:
+          forgejo-token: ${{ secrets.FORGEJO_REGISTRY_TOKEN }}
+          refs: ${{ steps.build.outputs.refs }}
