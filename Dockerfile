@@ -33,4 +33,4 @@ RUN printf '%s\n' \
 
 USER pio
 ENTRYPOINT ["/usr/local/bin/with-umask"]
-CMD ["pio", "--help"]
+CMD ["pio", "--version"]
