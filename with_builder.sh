@@ -11,7 +11,7 @@ NODE_CACHE_DIR="$BUILDER_CACHE_DIR/node_modules"
 
 mkdir -p "$PIO_CACHE_DIR" "$NODE_CACHE_DIR"
 
-docker run --rm -it \
+docker run --rm $([ -t 0 ] && [ -t 1 ] && echo "-it") \
   -e PUID="$PUID" \
   -e PGID="$PGID" \
   -e UMASK="${UMASK:-002}" \

@@ -17,7 +17,7 @@ Simple Docker image for building with [PlatformIO](https://platformio.org/).
 ```bash
 $ git clone https://github.com/MoonModules/WLED-MM.git
 $ export PIO_BUILDER_CACHE_KEY="WLED-MM"
-$ docker run --rm -it \
+$ docker run --rm $([ -t 0 ] && [ -t 1 ] && echo "-it") \
   -e PUID="$(id -u)" \
   -e PGID="$(id -g)" \
   -v "$HOME/.platformio:/home/pio/.platformio" \
