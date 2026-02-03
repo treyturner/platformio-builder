@@ -1,3 +1,6 @@
+PUID := $(shell id -u)
+PGID := $(shell id -g)
+
 .PHONY: \
 	help \
 	build
@@ -10,4 +13,5 @@ SHELL := $(shell command -v bash)
 .SHELLFLAGS := -euo pipefail -c
 
 build: ## Build builder image to specified TAG (default: dev)
-	@docker build . -t forgejo.treyturner.info/treyturner/platformio-builder:$${TAG:-dev}
+	@docker build . -t forgejo.treyturner.info/treyturner/platformio-builder:$${TAG:-dev} \
+		--build-arg PUID=$(PUID) --build-arg PGID=$(PGID)

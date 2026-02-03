@@ -8,6 +8,7 @@ RUN --mount=type=cache,target=/var/lib/apt,id=apt-lib \
   && apt-get install -y --no-install-recommends \
     ca-certificates \
     git \
+    gosu \
     nodejs \
     npm \
   && pip install -U platformio
@@ -21,16 +22,11 @@ RUN groupadd -g ${PGID} pio \
 WORKDIR /work
 
 ENV PLATFORMIO_CORE_DIR=/home/pio/.platformio \
+  PLATFORMIO_BUILDER_DIR=/home/pio/.platformio-builder \
   HOME=/home/pio
 
-# Create umask-savvy entrypoint
-RUN printf '%s\n' \
-  '#!/bin/sh' \
-  'umask "${UMASK:-002}"' \
-  'exec "$@"' \
-  > /usr/local/bin/with-umask \
-  && chmod +x /usr/local/bin/with-umask
+# Create entrypoint
+COPY --chmod=0755 src/with-umask.sh /usr/local/bin/with-umask.sh
 
-USER pio
-ENTRYPOINT ["/usr/local/bin/with-umask"]
+ENTRYPOINT ["/usr/local/bin/with-umask.sh"]
 CMD ["pio", "--version"]
