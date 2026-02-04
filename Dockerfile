@@ -26,7 +26,7 @@ ENV PLATFORMIO_CORE_DIR=/home/pio/.platformio \
   HOME=/home/pio
 
 # Create entrypoint
-COPY --chmod=0755 src/with-umask.sh /usr/local/bin/with-umask.sh
+COPY --chmod=0755 src/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-ENTRYPOINT ["/usr/local/bin/with-umask.sh"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["pio", "--version"]

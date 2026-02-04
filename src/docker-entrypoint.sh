@@ -10,6 +10,10 @@ fi
 target_uid="${PUID:-$(id -u pio)}"
 target_gid="${PGID:-$(id -g pio)}"
 
+if [ "$target_uid" -eq 0 ] && [ "$target_gid" -eq 0 ]; then
+  exec "$@"
+fi
+
 if [ "$(id -g pio)" != "$target_gid" ]; then
   if getent group "$target_gid" >/dev/null 2>&1; then
     usermod -g "$target_gid" pio
