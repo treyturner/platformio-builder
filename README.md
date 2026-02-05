@@ -17,13 +17,14 @@ Simple Docker image for building with [PlatformIO](https://platformio.org/).
 ```bash
 $ git clone https://github.com/MoonModules/WLED-MM.git
 $ export PIO_BUILDER_CACHE_KEY="WLED-MM"
-$ docker run --rm $([ -t 0 ] && [ -t 1 ] && echo "-it") \
+$ docker run --rm $([ -t 0 ] && echo '-t') $([[ "$-" =~ 'i' ]] && echo '-i') \
+  --pull always \
   -e PUID="$(id -u)" \
   -e PGID="$(id -g)" \
   -v "$HOME/.platformio:/home/pio/.platformio" \
   -v "$HOME/.platformio-builder/$PIO_BUILDER_CACHE_KEY:/home/pio/.platformio-builder" \
   -v "$HOME/.platformio-builder/$PIO_BUILDER_CACHE_KEY/node_modules:/work/node_modules" \
-  -v "$PWD/WLED-MM:/work" \
+  -v "${GITHUB_WORKSPACE:-$PWD}/WLED-MM:/work" \
   -w /work \
   forgejo.treyturner.info/treyturner/platformio-builder \
   pio --version
