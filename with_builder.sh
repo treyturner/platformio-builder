@@ -20,5 +20,5 @@ docker run --rm $([ -t 0 ] && echo '-t') $([[ "$-" =~ 'i' ]] && echo '-i') \
   -v "$NODE_CACHE_DIR:/work/node_modules" \
   -v "${GITHUB_WORKSPACE:-$PWD}:/work" \
   -w /work \
-  forgejo.treyturner.info/treyturner/platformio-builder:${PIO_BUILDER_TAG:-latest} \
+  ghcr.io/treyturner/platformio-builder:${PIO_BUILDER_TAG:-latest} \
   "$@"

@@ -26,7 +26,7 @@ $ docker run --rm $([ -t 0 ] && echo '-t') $([[ "$-" =~ 'i' ]] && echo '-i') \
   -v "$HOME/.platformio-builder/$PIO_BUILDER_CACHE_KEY/node_modules:/work/node_modules" \
   -v "${GITHUB_WORKSPACE:-$PWD}/WLED-MM:/work" \
   -w /work \
-  forgejo.treyturner.info/treyturner/platformio-builder \
+  ghcr.io/treyturner/platformio-builder \
   pio --version
 
 PlatformIO Core, version 6.1.18

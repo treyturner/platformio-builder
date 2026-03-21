@@ -47,7 +47,7 @@ runs:
       env:
         TAG: ${{ inputs.tag }}
         REPOS: ${{ inputs.repos }}
-        REPOSITORY_NAME: ${{ forgejo.repository }}
+        REPOSITORY_NAME: ${{ github.repository }}
       run: |
         tags=()
         base_tag="${TAG:-dev}"
@@ -81,16 +81,14 @@ runs:
           printf 'repos<<EOF\n%s\nEOF\n' "$(printf '%s\n' "${repo_list[@]}")"
           printf 'primary-tag=%s\n' "${base_tag}"
           printf 'primary-ref=%s\n' "${primary_ref}"
-        } >> "$FORGEJO_OUTPUT"
+        } >> "$GITHUB_OUTPUT"
 
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-      with:
-        driver: docker
+      uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd  # v4.0.0
 
     - name: Build image
       id: build
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294  # v7.0.0
       with:
         context: .
         push: false

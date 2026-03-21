@@ -5,6 +5,8 @@ inputs:
   forgejo-token:
     type: string
     required: true
+  github-token:
+    type: string
   refs:
     type: string
     required: true
@@ -12,12 +14,19 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Login to Forgejo container registry
-      if: ${{ contains(inputs.refs, 'forgejo.treyturner.info') }}
-      uses: docker/login-action@v3
+    - name: Login to Forgejo Container Registry
+      if: inputs.github-token != ''
+      uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2  # v4.0.0
+      with:
+        registry: ghcr.io
+        username: ${{ github.repository_owner }}
+        password: ${{ inputs.github-token }}
+
+    - name: Login to Forgejo Container Registry
+      uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2  # v4.0.0
       with:
         registry: forgejo.treyturner.info
-        username: ${{ forgejo.repository_owner }}
+        username: ${{ github.repository_owner }}
         password: ${{ inputs.forgejo-token }}
 
     - name: Push

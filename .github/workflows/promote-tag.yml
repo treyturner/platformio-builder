@@ -1,0 +1,63 @@
+name: Promote dev version tag to release version tag
+description: Promote dev to latest
+
+on:
+  workflow_dispatch:
+
+jobs:
+  promote-tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd  # v4.0.0
+
+      - name: Login to Github Container Registry (build cache)
+        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2  # v4.0.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
+      - name: Login to Forgejo Container Registry
+        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2  # v4.0.0
+        with:
+          registry: forgejo.treyturner.info
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.FORGEJO_REGISTRY_TOKEN }}
+
+      - name: Promote tags
+        shell: bash -euo pipefail {0}
+        env:
+          SOURCE_TAG: dev
+          TARGET_TAGS: latest
+        run: |
+          image_repo=$(echo ${{ github.repository }} | tr '[:upper:]' '[:lower:]')
+          gh_source="ghcr.io/${image_repo}:${SOURCE_TAG}"
+          fj_source="forgejo.treyturner.info/${image_repo}:${SOURCE_TAG}"
+
+          mkdir -p tags
+          printf '%s\n' "$TARGET_TAGS" > tags/list
+
+          echo "Validating GitHub source manifest: ${gh_source}"
+          docker buildx imagetools inspect "${gh_source}" > /dev/null
+
+          echo "Validating Forgejo source manifest: ${fj_source}"
+          docker buildx imagetools inspect "${fj_source}" > /dev/null
+
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+
+            echo "Promoting GitHub tag: ${gh_source} -> ${tag}"
+            docker buildx imagetools create \
+              --tag "ghcr.io/${image_repo}:${tag}" \
+              "${gh_source}"
+
+            echo "Promoting Forgejo tag: ${fj_source} -> ${tag}"
+            docker buildx imagetools create \
+              --tag "forgejo.treyturner.info/${image_repo}:${tag}" \
+              "${fj_source}"
+
+          done < tags/list
