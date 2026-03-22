@@ -32,8 +32,12 @@ if [ -n "${PLATFORMIO_CORE_DIR:-}" ]; then
   chown_paths="$chown_paths $PLATFORMIO_CORE_DIR"
 fi
 
-if [ -n "${PLATFORMIO_BUILDER_DIR:-}" ]; then
-  chown_paths="$chown_paths $PLATFORMIO_BUILDER_DIR"
+if [ -n "${PLATFORMIO_BUILD_CACHE_DIR:-}" ]; then
+  chown_paths="$chown_paths $PLATFORMIO_BUILD_CACHE_DIR"
+fi
+
+if [ -n "${NPM_CONFIG_CACHE:-}" ]; then
+  chown_paths="$chown_paths $NPM_CONFIG_CACHE"
 fi
 
 if [ -n "${CHOWN_PATHS:-}" ]; then
