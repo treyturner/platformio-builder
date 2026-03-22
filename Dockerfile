@@ -17,13 +17,14 @@ ARG PUID=1000 \
   PGID=1000
 
 RUN groupadd -g ${PGID} pio \
-  && useradd -m -u ${PUID} -g ${PGID} -s /bin/bash pio
+  && useradd -m \
+    -u ${PUID} \
+    -g ${PGID} \
+    -d /home/pio \
+    -s /bin/bash \
+    pio
 
 WORKDIR /work
-
-ENV PLATFORMIO_CORE_DIR=/home/pio/.platformio \
-  PLATFORMIO_BUILDER_DIR=/home/pio/.platformio-builder \
-  HOME=/home/pio
 
 # Create entrypoint
 COPY --chmod=0755 src/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
