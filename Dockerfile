@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1.7
 FROM python:3.12-slim
 
+ARG PLATFORMIO_VERSION
+
 RUN --mount=type=cache,target=/var/lib/apt,id=apt-lib \
   --mount=type=cache,target=/var/cache/apt,id=apt-cache \
   --mount=type=cache,target=~/.cache/pip,id=pip \
@@ -11,7 +13,7 @@ RUN --mount=type=cache,target=/var/lib/apt,id=apt-lib \
     gosu \
     nodejs \
     npm \
-  && pip install -U platformio
+  && pip install -U platformio${PLATFORMIO_VERSION:+==$PLATFORMIO_VERSION}
 
 ARG PUID=1001 \
   PGID=121

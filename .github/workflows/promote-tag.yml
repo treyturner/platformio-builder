@@ -1,8 +1,17 @@
 name: Promote dev version tag to release version tag
-description: Promote dev to latest
 
 on:
   workflow_dispatch:
+    inputs:
+      platformio_version:
+        description: 'PlatformIO version to promote (e.g. 6.1.19)'
+        required: true
+        type: string
+      latest:
+        description: 'Also tag promoted image as latest'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   promote-tag:
@@ -30,16 +39,20 @@ jobs:
 
       - name: Promote tags
         shell: bash -euo pipefail {0}
-        env:
-          SOURCE_TAG: dev
-          TARGET_TAGS: latest
         run: |
           image_repo=$(echo ${{ github.repository }} | tr '[:upper:]' '[:lower:]')
-          gh_source="ghcr.io/${image_repo}:${SOURCE_TAG}"
-          fj_source="forgejo.treyturner.info/${image_repo}:${SOURCE_TAG}"
+          source_tag="v${{ inputs.platformio_version }}-dev"
+          gh_source="ghcr.io/${image_repo}:${source_tag}"
+          fj_source="forgejo.treyturner.info/${image_repo}:${source_tag}"
 
-          mkdir -p tags
-          printf '%s\n' "$TARGET_TAGS" > tags/list
+          version="${{ inputs.platformio_version }}"
+          major=$(echo "$version" | cut -d. -f1)
+          minor=$(echo "$version" | cut -d. -f1-2)
+
+          target_tags=("v${version}" "v${major}" "v${minor}")
+          if [ "${{ inputs.latest }}" = "true" ]; then
+            target_tags+=("latest")
+          fi
 
           echo "Validating GitHub source manifest: ${gh_source}"
           docker buildx imagetools inspect "${gh_source}" > /dev/null
@@ -47,17 +60,14 @@ jobs:
           echo "Validating Forgejo source manifest: ${fj_source}"
           docker buildx imagetools inspect "${fj_source}" > /dev/null
 
-          while IFS= read -r tag; do
-            [ -n "$tag" ] || continue
-
-            echo "Promoting GitHub tag: ${gh_source} -> ${tag}"
+          for tag in "${target_tags[@]}"; do
+            echo "Promoting GitHub tag: ${gh_source} -> ghcr.io/${image_repo}:${tag}"
             docker buildx imagetools create \
               --tag "ghcr.io/${image_repo}:${tag}" \
               "${gh_source}"
 
-            echo "Promoting Forgejo tag: ${fj_source} -> ${tag}"
+            echo "Promoting Forgejo tag: ${fj_source} -> forgejo.treyturner.info/${image_repo}:${tag}"
             docker buildx imagetools create \
               --tag "forgejo.treyturner.info/${image_repo}:${tag}" \
               "${fj_source}"
-
-          done < tags/list
+          done
