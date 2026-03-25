@@ -11,6 +11,10 @@ inputs:
     description: "Newline-separated list of <registry>/<repository> used to build refs"
     type: string
     required: false
+  build-args:
+    description: "Newline-separated list of build args to pass to docker build"
+    type: string
+    required: false
 
 outputs:
   repos:
@@ -94,3 +98,4 @@ runs:
         push: false
         load: true
         tags: ${{ steps.compute.outputs.refs }}
+        build-args: ${{ inputs.build-args }}

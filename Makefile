@@ -12,6 +12,8 @@ SHELL := $(shell command -v bash)
 .ONESHELL:
 .SHELLFLAGS := -euo pipefail -c
 
-build: ## Build builder image to specified TAG (default: dev)
-	@docker build . -t ghcr.io/treyturner/platformio-builder:$${TAG:-dev} \
-		--build-arg PUID=$(PUID) --build-arg PGID=$(PGID)
+build: ## Build builder image to specified TAG (default: v<version>-dev)
+	@version=$${PLATFORMIO_VERSION:-$$(curl -s https://pypi.org/pypi/platformio/json | python3 -c "import sys,json; print(json.load(sys.stdin)['info']['version'])")}
+	docker build . -t ghcr.io/treyturner/platformio-builder:$${TAG:-v$${version}-dev} \
+		--build-arg PUID=$(PUID) --build-arg PGID=$(PGID) \
+		--build-arg PLATFORMIO_VERSION=$${version}

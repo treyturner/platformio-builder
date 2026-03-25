@@ -10,6 +10,11 @@ on:
       - with_builder.sh
       - LICENSE
   workflow_dispatch:
+    inputs:
+      platformio_version:
+        description: 'PlatformIO version to install (leave empty for latest)'
+        required: false
+        type: string
 
 jobs:
   build-and-publish-dev:
@@ -28,11 +33,22 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ github.token }}
 
+      - name: Determine PlatformIO version
+        id: pio-version
+        run: |
+          version="${{ inputs.platformio_version }}"
+          if [ -z "$version" ]; then
+            version=$(curl -s https://pypi.org/pypi/platformio/json | jq -r '.info.version')
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Build
         id: build
         uses: ./.github/actions/build
         with:
-          tag: dev
+          tag: v${{ steps.pio-version.outputs.version }}-dev
+          build-args: |
+            PLATFORMIO_VERSION=${{ steps.pio-version.outputs.version }}
           repos: |
             ghcr.io/${{ github.repository }}
             forgejo.treyturner.info/${{ github.repository }}
@@ -47,3 +63,21 @@ jobs:
         with:
           forgejo-token: ${{ secrets.FORGEJO_REGISTRY_TOKEN }}
           refs: ${{ steps.build.outputs.refs }}
+
+      - name: Tag major and minor dev versions
+        shell: bash -euo pipefail {0}
+        run: |
+          version="${{ steps.pio-version.outputs.version }}"
+          image_repo=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          source_tag="v${version}-dev"
+          major=$(echo "$version" | cut -d. -f1)
+          minor=$(echo "$version" | cut -d. -f1-2)
+
+          for repo in "ghcr.io/${image_repo}" "forgejo.treyturner.info/${image_repo}"; do
+            for extra_tag in "v${major}-dev" "v${minor}-dev"; do
+              echo "Tagging ${repo}:${source_tag} -> ${repo}:${extra_tag}"
+              docker buildx imagetools create \
+                --tag "${repo}:${extra_tag}" \
+                "${repo}:${source_tag}"
+            done
+          done
