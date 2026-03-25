@@ -13,8 +13,8 @@ RUN --mount=type=cache,target=/var/lib/apt,id=apt-lib \
     npm \
   && pip install -U platformio
 
-ARG PUID=1000 \
-  PGID=1000
+ARG PUID=1001 \
+  PGID=121
 
 RUN groupadd -g ${PGID} pio \
   && useradd -m \
