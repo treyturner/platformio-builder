@@ -64,19 +64,6 @@ PLATFORMIO_VERSION=6.1.19 make build
 
 ## Publishing
 
-### CI (automatic)
+[CI](.github/workflows/build-and-publish-dev.yml) selects the current PlatformIO release from PyPI on main. To rebuild a particular release, dispatch the workflow on main with `platformio_version`.
 
-Pushing to `main` triggers the [Build and publish dev](.github/workflows/build-and-publish-dev.yml) workflow, which detects the latest PlatformIO version from PyPI and publishes a `v<version>-dev` image.
-
-To build with a specific PlatformIO version, trigger the workflow manually and supply the `platformio_version` input.
-
-### Promoting to a release tag
-
-Run the [Promote dev version tag to release version tag](.github/workflows/promote-tag.yml) workflow with:
-
-| Input | Description |
-| --- | --- |
-| `platformio_version` | Version to promote, e.g. `6.1.19` |
-| `latest` | If enabled, also retag the image as `latest` |
-
-This promotes `v<version>-dev` → `v<version>` (and optionally `latest`).
+CI checks the exact installed version and compiles ESP8266 firmware as a remapped user. Both registries receive the same tested image. Stable versions publish first to `v<version>-dev` and then to `v<version>`. Minor and major aliases follow the newest stable release in their respective series. Only the current newest stable release can advance `latest`. Prereleases get an exact dev tag only. Pull requests and other branches only run qualification.
